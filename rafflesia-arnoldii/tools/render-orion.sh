@@ -13,12 +13,13 @@ echo "[render] node: $(node --version) npm: $(npm --version)"
 # lokal akan menggantung menunggu konfirmasi download.
 npm install --no-audit --no-fund
 
-# Pre-check: Remotion siap — pakai binary lokal langsung (npx di mesin ini
-# exit 1 untuk `remotion versions`/`--version`, binary lokal exit 0).
+# Pre-check: binary Remotion ada setelah npm install. (JANGAN pakai
+# `remotion versions`/`--version` sebagai gate: di Remotion 4.0.240 keduanya
+# exit 1 di mesin ini — versions kena bug resolve '[object Object]', dan
+# --version bukan flag valid. Render tidak memakai code path itu.)
 REMOTION_BIN="./node_modules/.bin/remotion"
-echo "[render] Waiting for Remotion..."
-until "$REMOTION_BIN" versions >/dev/null 2>&1; do sleep 5; done
-echo "[render] Remotion OK: $($REMOTION_BIN versions 2>&1 | grep 'On version')"
+if [ ! -x "$REMOTION_BIN" ]; then echo "[render] remotion binary missing after npm install"; exit 1; fi
+echo "[render] Remotion OK: $(node -p "require('./node_modules/@remotion/cli/package.json').version")"
 
 # Patch port-config (hindari IPv6 loopback error)
 echo "exports.getHostsToTry = () => ['127.0.0.1'];" >> node_modules/@remotion/renderer/dist/port-config.js
