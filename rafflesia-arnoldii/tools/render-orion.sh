@@ -5,9 +5,8 @@
 set -e
 cd ~/workspace/sekejap-tahu-renders/rafflesia-arnoldii
 
-export NVM_DIR="$HOME/.nvm"
-[ -s "$NVM_DIR/nvm.sh" ] && . "$NVM_DIR/nvm.sh"
-nvm use 22
+export PATH="/usr/local/bin:$PATH"
+echo "[render] node: $(node --version) npm: $(npm --version)"
 
 # Pre-check: tunggu Remotion siap
 echo "[render] Waiting for Remotion..."
