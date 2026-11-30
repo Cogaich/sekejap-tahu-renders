@@ -1,0 +1,59 @@
+#!/bin/bash
+# Render Rafflesia arnoldii di orion-01 — 6 segmen, total 3043 frame.
+# Dijalankan di mesin via: nohup bash tools/render-orion.sh > render.log 2>&1 &
+# (detachment DI DALAM exec di mesin, bukan client di-background di VM).
+set -e
+cd ~/sekejap-tahu-renders/rafflesia-arnoldii
+
+export NVM_DIR="$HOME/.nvm"
+[ -s "$NVM_DIR/nvm.sh" ] && . "$NVM_DIR/nvm.sh"
+nvm use 22
+
+# Pre-check: tunggu Remotion siap
+echo "[render] Waiting for Remotion..."
+until npx remotion --version >/dev/null 2>&1; do sleep 5; done
+echo "[render] Remotion OK: $(npx remotion --version)"
+
+# Install deps (pin EXACT di package.json -> deterministik)
+npm install --no-audit --no-fund
+
+# Patch port-config (hindari IPv6 loopback error)
+echo "exports.getHostsToTry = () => ['127.0.0.1'];" >> node_modules/@remotion/renderer/dist/port-config.js
+
+# Decode aset biner (dikirim sebagai base64 chunk, push-files hanya UTF-8)
+mkdir -p public public/sfx
+cat b64/logo.png.b64.* | base64 -d > public/logo.png
+cat b64/vo.flac.b64.* | base64 -d > vo.flac
+ffmpeg -y -v error -i vo.flac -c:a pcm_s16le public/vo.wav
+for f in b64/sfx/*.wav.b64; do base64 -d "$f" > "public/sfx/$(basename "$f" .b64)"; done
+for f in b64/fonts/*.woff2.b64; do base64 -d "$f" > "public/$(basename "$f" .b64)"; done
+ls -la public/ public/sfx/
+
+# Regenerasi music.wav (deterministik dari make_audio.py)
+python3 make_audio.py
+
+mkdir -p out
+
+# Segmen: 0-549, 550-1099, 1100-1649, 1650-2199, 2200-2749, 2750-3042
+STARTS=(0 550 1100 1650 2200 2750)
+ENDS=(549 1099 1649 2199 2749 3042)
+
+for i in 0 1 2 3 4 5; do
+  S=${STARTS[$i]}
+  E=${ENDS[$i]}
+  EXPECTED=$((E - S + 1))
+  SEG="out/seg$((i + 1)).mp4"
+  echo "[render] seg$((i + 1)): frames $S-$E (expect $EXPECTED)"
+  npx remotion render src/index.ts Main "$SEG" --frames="$S-$E" --concurrency=2 --log=error
+  EXIT=$?
+  if [ $EXIT -ne 0 ]; then echo "[render] seg$((i + 1)) FAILED exit=$EXIT"; exit 1; fi
+  GOT=$(ffprobe -v error -select_streams v:0 -count_frames -show_entries stream=nb_read_frames -of csv=p=0 "$SEG" | tr -dc '0-9')
+  echo "[render] seg$((i + 1)): ffprobe=$GOT expected=$EXPECTED"
+  if [ "$GOT" != "$EXPECTED" ]; then echo "[render] seg$((i + 1)) FRAME MISMATCH"; exit 1; fi
+done
+
+echo "[render] ALL 6 SEGMENTS OK — pushing segments to repo"
+git add out/seg1.mp4 out/seg2.mp4 out/seg3.mp4 out/seg4.mp4 out/seg5.mp4 out/seg6.mp4
+git commit -m "Add rendered segments rafflesia-arnoldii (6/6, 3043 frames)"
+git push origin main
+echo "[render] DONE"
