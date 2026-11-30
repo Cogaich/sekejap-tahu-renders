@@ -3,7 +3,7 @@
 # Dijalankan di mesin via: nohup bash tools/render-orion.sh > render.log 2>&1 &
 # (detachment DI DALAM exec di mesin, bukan client di-background di VM).
 set -e
-cd ~/sekejap-tahu-renders/rafflesia-arnoldii
+cd ~/workspace/sekejap-tahu-renders/rafflesia-arnoldii
 
 export NVM_DIR="$HOME/.nvm"
 [ -s "$NVM_DIR/nvm.sh" ] && . "$NVM_DIR/nvm.sh"
