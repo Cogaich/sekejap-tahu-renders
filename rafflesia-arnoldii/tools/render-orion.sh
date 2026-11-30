@@ -8,13 +8,15 @@ cd ~/workspace/sekejap-tahu-renders/rafflesia-arnoldii
 export PATH="/usr/local/bin:$PATH"
 echo "[render] node: $(node --version) npm: $(npm --version)"
 
-# Pre-check: tunggu Remotion siap
+# Install deps dulu (pin EXACT di package.json -> deterministik).
+# Pre-check Remotion HANYA setelah npm install — npx tanpa node_modules
+# lokal akan menggantung menunggu konfirmasi download.
+npm install --no-audit --no-fund
+
+# Pre-check: Remotion siap
 echo "[render] Waiting for Remotion..."
 until npx remotion --version >/dev/null 2>&1; do sleep 5; done
 echo "[render] Remotion OK: $(npx remotion --version)"
-
-# Install deps (pin EXACT di package.json -> deterministik)
-npm install --no-audit --no-fund
 
 # Patch port-config (hindari IPv6 loopback error)
 echo "exports.getHostsToTry = () => ['127.0.0.1'];" >> node_modules/@remotion/renderer/dist/port-config.js
