@@ -13,10 +13,12 @@ echo "[render] node: $(node --version) npm: $(npm --version)"
 # lokal akan menggantung menunggu konfirmasi download.
 npm install --no-audit --no-fund
 
-# Pre-check: Remotion siap
+# Pre-check: Remotion siap — pakai binary lokal langsung (npx di mesin ini
+# exit 1 untuk `remotion versions`/`--version`, binary lokal exit 0).
+REMOTION_BIN="./node_modules/.bin/remotion"
 echo "[render] Waiting for Remotion..."
-until npx remotion --version >/dev/null 2>&1; do sleep 5; done
-echo "[render] Remotion OK: $(npx remotion --version)"
+until "$REMOTION_BIN" versions >/dev/null 2>&1; do sleep 5; done
+echo "[render] Remotion OK: $($REMOTION_BIN versions 2>&1 | grep 'On version')"
 
 # Patch port-config (hindari IPv6 loopback error)
 echo "exports.getHostsToTry = () => ['127.0.0.1'];" >> node_modules/@remotion/renderer/dist/port-config.js
@@ -45,7 +47,7 @@ for i in 0 1 2 3 4 5; do
   EXPECTED=$((E - S + 1))
   SEG="out/seg$((i + 1)).mp4"
   echo "[render] seg$((i + 1)): frames $S-$E (expect $EXPECTED)"
-  npx remotion render src/index.ts Main "$SEG" --frames="$S-$E" --concurrency=2 --log=error
+  "$REMOTION_BIN" render src/index.ts Main "$SEG" --frames="$S-$E" --concurrency=2 --log=error
   EXIT=$?
   if [ $EXIT -ne 0 ]; then echo "[render] seg$((i + 1)) FAILED exit=$EXIT"; exit 1; fi
   GOT=$(ffprobe -v error -select_streams v:0 -count_frames -show_entries stream=nb_read_frames -of csv=p=0 "$SEG" | tr -dc '0-9')
