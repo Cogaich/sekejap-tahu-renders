@@ -57,7 +57,7 @@ for i in 0 1 2 3 4 5; do
 done
 
 echo "[render] ALL 6 SEGMENTS OK — pushing segments to repo"
-git add out/seg1.mp4 out/seg2.mp4 out/seg3.mp4 out/seg4.mp4 out/seg5.mp4 out/seg6.mp4
+git add -f out/seg1.mp4 out/seg2.mp4 out/seg3.mp4 out/seg4.mp4 out/seg5.mp4 out/seg6.mp4
 git commit -m "Add rendered segments rafflesia-arnoldii (6/6, 3043 frames)"
 git push origin main
 echo "[render] DONE"
