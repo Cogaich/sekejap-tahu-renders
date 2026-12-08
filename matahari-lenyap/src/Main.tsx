@@ -92,7 +92,7 @@ const Scene1: React.FC = () => {
       <div style={{transform: `translateY(${Math.sin(f / 26) * 10}px)`}}>
         <GlobeAsset x={580} y={780} w={400} />
       </div>
-      <Chip f={f} at={-20} x={540} y={1260} text="⏱ 8:20" bg={CREAM} size={54} />
+      <Chip f={f} at={-20} x={540} y={1260} text="8:20" bg={CREAM} size={54} />
       <Sub f={f} at={-15} y={1375} text="KAMU NGGAK AKAN TAHU" color={CREAM} size={32} />
       <div style={{opacity: lin(f, 78, 94, 0, 1)}}>
         <KejapAt x={830} y={1560} w={250} mood="takjub" from={0} />
@@ -298,7 +298,7 @@ const Scene6: React.FC = () => {
   return (
     <AbsoluteFill style={{background: SPACE}}>
       <SpaceBg f={f} dim={0.5 + dark * 0.5} />
-      <Chip f={f} at={30} x={540} y={110} text="⏱ 8:20 CAHAYA TERAKHIR" bg={AMBER} size={42} />
+      <Chip f={f} at={30} x={540} y={110} text="8:20 CAHAYA TERAKHIR" bg={AMBER} size={42} />
       <div style={{opacity: 1 - dark * 0.88}}>
         <SunAsset x={110} y={300} d={380} />
       </div>
