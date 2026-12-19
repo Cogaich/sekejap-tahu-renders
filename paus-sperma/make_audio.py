@@ -44,7 +44,7 @@ music *= fade; drums *= fade
 def norm(x, peak=0.9):
     m = np.max(np.abs(x)); return x*(peak/m) if m > 0 else x
 music = norm(music); drums = norm(drums)
-bed = 0.10/0.95*music + 0.07/0.95*drums  # recipe ratio vs SFX 0.95, baked; Remotion plays bed at 0.5
+bed = 0.084/0.95*music + 0.059/0.95*drums  # V6 ratio scaled -1.5dB: VO take pelan, mix-balance band 11-14
 stereo = np.stack([bed, bed], axis=1)
 pcm = (np.clip(stereo, -1, 1)*32767).astype(np.int16)
 import wave
